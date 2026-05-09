@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel Scheduler — Instagram em massa</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --bg2:#111118;
+  --bg3:#1a1a24;
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.15);
+  --txt:#f0f0f5;
+  --txt2:rgba(240,240,245,0.55);
+  --txt3:rgba(240,240,245,0.3);
+  --acc:#7c6af7;
+  --acc2:#a594f9;
+  --acc-bg:rgba(124,106,247,0.12);
+  --acc-border:rgba(124,106,247,0.35);
+  --success:#34d399;
+  --success-bg:rgba(52,211,153,0.1);
+  --warning:#fbbf24;
+  --warning-bg:rgba(251,191,36,0.1);
+  --danger:#f87171;
+  --danger-bg:rgba(248,113,113,0.1);
+  --radius:10px;
+  --radius-lg:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;line-height:1.6}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Layout */
+.app{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);padding:1.5rem 1rem;display:flex;flex-direction:column;gap:4px;position:fixed;top:0;bottom:0;left:0;z-index:10}
+.main{margin-left:220px;flex:1;padding:2rem;max-width:900px}
+
+/* Sidebar */
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:1.5rem}
+.sidebar-logo .icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sidebar-logo .icon i{color:#fff;font-size:18px}
+.sidebar-logo .name{font-size:14px;font-weight:600;color:var(--txt)}
+.sidebar-logo .ver{font-size:11px;color:var(--txt3)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);cursor:pointer;color:var(--txt2);font-size:13px;font-weight:400;transition:all .15s;border:none;background:none;width:100%;text-align:left}
+.nav-item i{font-size:17px;flex-shrink:0}
+.nav-item:hover{background:var(--bg3);color:var(--txt)}
+.nav-item.active{background:var(--acc-bg);color:var(--acc2);border:1px solid var(--acc-border)}
+.sidebar-bottom{margin-top:auto;padding-top:1rem;border-top:1px solid var(--border)}
+.sidebar-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ss-card{background:var(--bg3);border-radius:var(--radius);padding:8px 10px;text-align:center}
+.ss-card .n{font-size:20px;font-weight:600;color:var(--txt)}
+.ss-card .l{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px}
+
+/* Page */
+.page{display:none}
+.page.active{display:block}
+.page-header{margin-bottom:1.75rem}
+.page-header h2{font-size:22px;font-weight:600;color:var(--txt)}
+.page-header p{font-size:13px;color:var(--txt2);margin-top:4px}
+
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:500;color:var(--txt2);display:flex;align-items:center;gap:7px;margin-bottom:1rem;text-transform:uppercase;letter-spacing:.5px}
+.card-title i{font-size:15px}
+
+/* Forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-grid.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;color:var(--txt2);font-weight:500}
+.form-group input,.form-group select,.form-group textarea{
+  background:var(--bg3);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:9px 12px;
+  font-size:13px;
+  color:var(--txt);
+  font-family:'DM Sans',sans-serif;
+  transition:border .15s;
+  width:100%;
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--acc-border)}
+.form-group select option{background:var(--bg3);color:var(--txt)}
+.form-group textarea{height:90px;resize:vertical;line-height:1.5}
+.form-hint{font-size:11px;color:var(--txt3);margin-top:2px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;border:none;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--acc);color:#fff}
+.btn-primary:hover{background:var(--acc2)}
+.btn-ghost{background:transparent;color:var(--txt2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg3);color:var(--txt)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(248,113,113,0.2)}
+.btn-danger:hover{background:rgba(248,113,113,0.2)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{width:32px;height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius);background:transparent;border:1px solid var(--border);color:var(--txt2);cursor:pointer;transition:all .15s;font-size:16px}
+.btn-icon:hover{background:var(--bg3);color:var(--txt)}
+.btn-icon.red:hover{border-color:rgba(248,113,113,0.3);color:var(--danger)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-pending{background:var(--warning-bg);color:var(--warning)}
+.badge-done{background:var(--success-bg);color:var(--success)}
+.badge-error{background:var(--danger-bg);color:var(--danger)}
+.badge-publishing{background:var(--acc-bg);color:var(--acc2)}
+
+/* Queue items */
+.queue-empty{text-align:center;padding:3rem 1rem;color:var(--txt3)}
+.queue-empty i{font-size:36px;display:block;margin-bottom:10px}
+.queue-empty p{font-size:14px;color:var(--txt2)}
+.queue-empty span{font-size:12px}
+
+.q-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;display:flex;align-items:center;gap:14px;margin-bottom:8px;transition:border .15s}
+.q-item:hover{border-color:var(--border2)}
+.q-thumb{width:50px;height:50px;border-radius:var(--radius);background:var(--bg3);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--txt3);font-size:22px;border:1px solid var(--border)}
+.q-info{flex:1;min-width:0}
+.q-name{font-size:13px;font-weight:500;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-meta{font-size:12px;color:var(--txt2);margin-top:3px;display:flex;align-items:center;gap:10px}
+.q-meta i{font-size:13px}
+.q-caption{font-size:12px;color:var(--txt3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* Account items */
+.acc-item{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;display:flex;align-items:center;gap:14px;margin-bottom:8px}
+.acc-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f09433,#dc2743,#bc1888);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600;flex-shrink:0}
+.acc-info{flex:1;min-width:0}
+.acc-name{font-size:14px;font-weight:500;color:var(--txt)}
+.acc-id{font-size:11px;color:var(--txt3);font-family:'DM Mono',monospace;margin-top:2px}
+.acc-token{font-size:11px;color:var(--txt3);margin-top:2px}
+
+/* Time slots */
+.slots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.slot{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2)}
+.slot i{font-size:15px}
+.slot .rm{margin-left:auto;cursor:pointer;color:var(--txt3);font-size:12px;transition:color .15s}
+.slot .rm:hover{color:var(--danger)}
+
+/* Drive preview */
+.drive-ok{background:rgba(52,211,153,0.08);border:1px solid rgba(52,211,153,0.2);border-radius:var(--radius);padding:8px 12px;margin-top:6px;display:none}
+.drive-ok.show{display:flex;align-items:center;gap:8px}
+.drive-ok i{color:var(--success);font-size:16px}
+.drive-ok span{font-size:12px;color:var(--success)}
+.drive-ok code{font-size:11px;color:rgba(52,211,153,0.6);font-family:'DM Mono',monospace}
+
+/* Config modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:none;align-items:center;justify-content:center;z-index:100;backdrop-filter:blur(4px)}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:1.75rem;width:100%;max-width:460px}
+.modal h3{font-size:17px;font-weight:600;margin-bottom:1.25rem;color:var(--txt)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+
+/* Progress */
+.progress{height:3px;background:var(--bg3);border-radius:2px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--acc);border-radius:2px;transition:width .4s}
+
+/* Notify */
+.notify{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius-lg);padding:12px 18px;font-size:13px;color:var(--txt);z-index:999;display:none;align-items:center;gap:10px;box-shadow:0 8px 32px rgba(0,0,0,0.4);max-width:320px}
+.notify.show{display:flex}
+.notify.success{border-color:rgba(52,211,153,0.3)}
+.notify.error{border-color:rgba(248,113,113,0.3)}
+.notify i{font-size:18px}
+.notify.success i{color:var(--success)}
+.notify.error i{color:var(--danger)}
+
+/* Responsive */
+@media(max-width:680px){
+  .sidebar{width:60px;padding:1rem .5rem}
+  .sidebar-logo .name,.sidebar-logo .ver,.nav-item span,.sidebar-stats{display:none}
+  .sidebar-logo{justify-content:center}
+  .nav-item{justify-content:center;padding:10px}
+  .main{margin-left:60px;padding:1rem}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- Sidebar -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="icon"><i class="ti ti-brand-instagram"></i></div>
+    <div>
+      <div class="name">Reel Scheduler</div>
+      <div class="ver">v1.0</div>
+    </div>
+  </div>
+
+  <button class="nav-item active" onclick="goTo('queue')">
+    <i class="ti ti-stack-2"></i><span>Fila de posts</span>
+  </button>
+  <button class="nav-item" onclick="goTo('add')">
+    <i class="ti ti-circle-plus"></i><span>Adicionar Reel</span>
+  </button>
+  <button class="nav-item" onclick="goTo('accounts')">
+    <i class="ti ti-users"></i><span>Contas</span>
+  </button>
+  <button class="nav-item" onclick="goTo('schedule')">
+    <i class="ti ti-clock"></i><span>Horários</span>
+  </button>
+  <button class="nav-item" onclick="openModal('config')">
+    <i class="ti ti-settings"></i><span>API Config</span>
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-stats">
+      <div class="ss-card"><div class="n" id="s-queue">0</div><div class="l">Fila</div></div>
+      <div class="ss-card"><div class="n" id="s-done">0</div><div class="l">Feitos</div></div>
+      <div class="ss-card" style="grid-column:1/-1"><div class="n" id="s-acc">0</div><div class="l">Contas</div></div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main">
+
+  <!-- Queue -->
+  <div id="page-queue" class="page active">
+    <div class="page-header">
+      <h2>Fila de posts</h2>
+      <p>Todos os Reels agendados para publicação</p>
+    </div>
+    <div id="queue-list"></div>
+  </div>
+
+  <!-- Add -->
+  <div id="page-add" class="page">
+    <div class="page-header">
+      <h2>Adicionar Reel</h2>
+      <p>Configure o vídeo, legenda e horário de publicação</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-user-circle"></i> Conta do Instagram</div>
+      <div class="form-grid full">
+        <div class="form-group">
+          <label>Selecionar conta</label>
+          <select id="add-acc">
+            <option value="">— Selecione uma conta —</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-brand-google-drive"></i> Vídeo via Google Drive</div>
+      <div class="form-grid full">
+        <div class="form-group">
+          <label>URL pública do Google Drive</label>
+          <input type="text" id="gdrive-url" placeholder="https://drive.google.com/file/d/SEU_ID_AQUI/view" oninput="previewDrive(this.value)">
+          <div class="form-hint">O arquivo deve ter permissão "Qualquer pessoa com o link pode ver"</div>
+          <div class="drive-ok" id="drive-ok">
+            <i class="ti ti-circle-check"></i>
+            <div><span>URL válida detectada</span><br><code id="drive-id"></code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-text-caption"></i> Legenda e agendamento</div>
+      <div class="form-grid full">
+        <div class="form-group">
+          <label>Legenda</label>
+          <textarea id="add-caption" placeholder="Digite a legenda do Reel... #hashtags #aqui"></textarea>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Data de publicação</label>
+          <input type="date" id="add-date">
+        </div>
+        <div class="form-group">
+          <label>Horário</label>
+          <input type="time" id="add-time">
+        </div>
+      </div>
+      <div id="quick-times" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="clearForm()"><i class="ti ti-x"></i> Limpar</button>
+      <button class="btn btn-primary" onclick="addToQueue()"><i class="ti ti-circle-plus"></i> Adicionar à fila</button>
+    </div>
+  </div>
+
+  <!-- Accounts -->
+  <div id="page-accounts" class="page">
+    <div class="page-header">
+      <h2>Contas do Instagram</h2>
+      <p>Gerencie suas contas Business conectadas via API</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-plus"></i> Nova conta</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nome da conta</label>
+          <input type="text" id="acc-name" placeholder="ex: Mentes Implacáveis">
+        </div>
+        <div class="form-group">
+          <label>Instagram Business ID</label>
+          <input type="text" id="acc-ig-id" placeholder="ex: 17841477272672178">
+        </div>
+      </div>
+      <div class="form-grid full">
+        <div class="form-group">
+          <label>Access Token da Página</label>
+          <input type="password" id="acc-token" placeholder="EAANZBTme...">
+          <div class="form-hint">Token gerado no Graph API Explorer com as permissões necessárias</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addAccount()"><i class="ti ti-plus"></i> Adicionar conta</button>
+      </div>
+    </div>
+
+    <div id="acc-list"></div>
+  </div>
+
+  <!-- Schedule -->
+  <div id="page-schedule" class="page">
+    <div class="page-header">
+      <h2>Horários pré-definidos</h2>
+      <p>Horários que aparecem como atalho ao adicionar posts</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-clock-plus"></i> Adicionar horário</div>
+      <div style="display:flex;gap:8px">
+        <input type="time" id="new-slot" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:9px 12px;font-size:13px;color:var(--txt)">
+        <button class="btn btn-primary" onclick="addSlot()"><i class="ti ti-plus"></i> Adicionar</button>
+      </div>
+      <div id="slots-list" class="slots-grid" style="margin-top:1rem"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-calendar-event"></i> Próximos agendamentos</div>
+      <div id="upcoming"></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- Config Modal -->
+<div class="overlay" id="modal-config">
+  <div class="modal">
+    <h3><i class="ti ti-settings" style="margin-right:8px;color:var(--acc2)"></i>Configuração da API</h3>
+    <div class="form-group" style="margin-bottom:12px">
+      <label>App ID</label>
+      <input type="text" id="cfg-app-id" placeholder="983300140735129">
+    </div>
+    <div class="form-group">
+      <label>App Secret</label>
+      <input type="password" id="cfg-app-secret" placeholder="Cole o App Secret aqui">
+    </div>
+    <p style="font-size:11px;color:var(--txt3);margin-top:10px">As credenciais ficam salvas no localStorage do seu navegador.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('config')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveConfig()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="overlay" id="modal-edit">
+  <div class="modal">
+    <h3>Editar post</h3>
+    <input type="hidden" id="edit-idx">
+    <div class="form-group" style="margin-bottom:12px">
+      <label>Legenda</label>
+      <textarea id="edit-caption" style="height:100px"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div class="form-group">
+        <label>Data</label>
+        <input type="date" id="edit-date">
+      </div>
+      <div class="form-group">
+        <label>Horário</label>
+        <input type="time" id="edit-time">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('edit')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEdit()"><i class="ti ti-check"></i> Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notification -->
+<div class="notify" id="notify">
+  <i class="ti ti-circle-check" id="notify-icon"></i>
+  <span id="notify-msg"></span>
+</div>
+
+<script>
+// State — persiste no localStorage
+let S = {
+  config: {appId:'', appSecret:''},
+  accounts: [],
+  queue: [],
+  slots: ['08:00','12:00','18:00','21:00'],
+  published: 0
+};
+
+function load() {
+  try {
+    const saved = localStorage.getItem('reel-scheduler');
+    if(saved) S = JSON.parse(saved);
+  } catch(e) {}
+}
+
+function save() {
+  try { localStorage.setItem('reel-scheduler', JSON.stringify(S)); } catch(e) {}
+}
+
+// Navigation
+function goTo(page) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('page-'+page).classList.add('active');
+  if(page === 'queue') renderQueue();
+  if(page === 'accounts') renderAccounts();
+  if(page === 'schedule') { renderSlots(); renderUpcoming(); }
+  if(page === 'add') renderQuickTimes();
+}
+
+// Modals
+function openModal(name) { document.getElementById('modal-'+name).classList.add('open'); }
+function closeModal(name) { document.getElementById('modal-'+name).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if(e.target === o) o.classList.remove('open'); }));
+
+// Notify
+function notify(msg, type='success') {
+  const el = document.getElementById('notify');
+  const ic = document.getElementById('notify-icon');
+  document.getElementById('notify-msg').textContent = msg;
+  el.className = 'notify show ' + type;
+  ic.className = type === 'success' ? 'ti ti-circle-check' : 'ti ti-alert-circle';
+  setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// Config
+function saveConfig() {
+  S.config.appId = document.getElementById('cfg-app-id').value.trim();
+  S.config.appSecret = document.getElementById('cfg-app-secret').value.trim();
+  save();
+  closeModal('config');
+  notify('Configurações salvas!');
+}
+
+function loadConfig() {
+  document.getElementById('cfg-app-id').value = S.config.appId || '';
+  document.getElementById('cfg-app-secret').value = S.config.appSecret || '';
+}
+
+// Google Drive
+function extractDriveId(url) {
+  const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : null;
+}
+function convertDriveUrl(url) {
+  const id = extractDriveId(url);
+  return id ? `https://drive.google.com/uc?export=download&id=${id}` : url;
+}
+function previewDrive(val) {
+  const id = extractDriveId(val);
+  const el = document.getElementById('drive-ok');
+  if(id) {
+    el.classList.add('show');
+    document.getElementById('drive-id').textContent = 'ID: ' + id;
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+// Accounts
+function addAccount() {
+  const name = document.getElementById('acc-name').value.trim();
+  const igId = document.getElementById('acc-ig-id').value.trim();
+  const token = document.getElementById('acc-token').value.trim();
+  if(!name||!igId||!token) { notify('Preencha todos os campos', 'error'); return; }
+  S.accounts.push({name, igId, token, id: Date.now()});
+  document.getElementById('acc-name').value = '';
+  document.getElementById('acc-ig-id').value = '';
+  document.getElementById('acc-token').value = '';
+  save();
+  renderAccounts();
+  updateAccSelect();
+  updateStats();
+  notify('Conta adicionada!');
+}
+
+function removeAccount(idx) {
+  if(!confirm('Remover esta conta?')) return;
+  S.accounts.splice(idx, 1);
+  save();
+  renderAccounts();
+  updateAccSelect();
+  updateStats();
+}
+
+function renderAccounts() {
+  const el = document.getElementById('acc-list');
+  if(!S.accounts.length) {
+    el.innerHTML = '<div class="queue-empty"><i class="ti ti-users"></i><p>Nenhuma conta adicionada</p><span>Adicione suas contas Business acima</span></div>';
+    return;
+  }
+  el.innerHTML = S.accounts.map((a,i) => `
+    <div class="acc-item">
+      <div class="acc-avatar">${a.name.charAt(0).toUpperCase()}</div>
+      <div class="acc-info">
+        <div class="acc-name">${a.name}</div>
+        <div class="acc-id">IG ID: ${a.igId}</div>
+        <div class="acc-token">Token: ${'•'.repeat(14)}${a.token.slice(-8)}</div>
+      </div>
+      <button class="btn-icon red" onclick="removeAccount(${i})" title="Remover conta"><i class="ti ti-trash"></i></button>
+    </div>
+  `).join('');
+}
+
+function updateAccSelect() {
+  const sel = document.getElementById('add-acc');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Selecione uma conta —</option>' +
+    S.accounts.map((a,i) => `<option value="${i}">${a.name}</option>`).join('');
+  sel.value = cur;
+}
+
+// Queue
+function addToQueue() {
+  const accIdx = document.getElementById('add-acc').value;
+  const url = document.getElementById('gdrive-url').value.trim();
+  const caption = document.getElementById('add-caption').value.trim();
+  const date = document.getElementById('add-date').value;
+  const time = document.getElementById('add-time').value;
+  if(accIdx === '') { notify('Selecione uma conta', 'error'); return; }
+  if(!url || !extractDriveId(url)) { notify('URL do Google Drive inválida', 'error'); return; }
+  if(!caption) { notify('Digite a legenda', 'error'); return; }
+  if(!date || !time) { notify('Defina data e horário', 'error'); return; }
+  S.queue.push({
+    accIdx: parseInt(accIdx),
+    url: convertDriveUrl(url),
+    rawUrl: url,
+    caption, date, time,
+    status: 'pending',
+    id: Date.now()
+  });
+  save();
+  clearForm();
+  updateStats();
+  notify('Post adicionado à fila!');
+  goToPage('queue');
+}
+
+function goToPage(page) {
+  document.querySelectorAll('.nav-item').forEach((n,i) => {
+    const pages = ['queue','add','accounts','schedule'];
+    n.classList.toggle('active', pages[i] === page);
+  });
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  if(page === 'queue') renderQueue();
+}
+
+function clearForm() {
+  document.getElementById('add-acc').value = '';
+  document.getElementById('gdrive-url').value = '';
+  document.getElementById('add-caption').value = '';
+  document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('add-time').value = '12:00';
+  document.getElementById('drive-ok').classList.remove('show');
+}
+
+function renderQueue() {
+  const el = document.getElementById('queue-list');
+  if(!S.queue.length) {
+    el.innerHTML = '<div class="queue-empty"><i class="ti ti-video-off"></i><p>Nenhum post na fila</p><span>Adicione Reels na aba "Adicionar Reel"</span></div>';
+    return;
+  }
+  const sorted = [...S.queue].map((q,i) => ({...q, _i:i})).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+  el.innerHTML = sorted.map(q => {
+    const acc = S.accounts[q.accIdx];
+    const bc = {pending:'badge-pending',done:'badge-done',error:'badge-error',publishing:'badge-publishing'}[q.status] || 'badge-pending';
+    const bt = {pending:'Agendado',done:'Publicado',error:'Erro',publishing:'Publicando...'}[q.status] || 'Agendado';
+    return `
+    <div class="q-item">
+      <div class="q-thumb"><i class="ti ti-video"></i></div>
+      <div class="q-info">
+        <div class="q-name">${acc ? acc.name : '<em style="color:var(--danger)">Conta removida</em>'}</div>
+        <div class="q-meta">
+          <span><i class="ti ti-calendar"></i> ${q.date}</span>
+          <span><i class="ti ti-clock"></i> ${q.time}</span>
+          <span class="badge ${bc}">${bt}</span>
+        </div>
+        <div class="q-caption">${q.caption}</div>
+      </div>
+      <div class="q-actions">
+        ${q.status === 'pending' ? `<button class="btn btn-primary btn-sm" onclick="publishNow(${q._i})"><i class="ti ti-send"></i> Publicar</button>` : ''}
+        <button class="btn-icon" onclick="editPost(${q._i})" title="Editar"><i class="ti ti-edit"></i></button>
+        <button class="btn-icon red" onclick="removePost(${q._i})" title="Remover"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editPost(i) {
+  document.getElementById('edit-idx').value = i;
+  document.getElementById('edit-caption').value = S.queue[i].caption;
+  document.getElementById('edit-date').value = S.queue[i].date;
+  document.getElementById('edit-time').value = S.queue[i].time;
+  openModal('edit');
+}
+
+function saveEdit() {
+  const i = parseInt(document.getElementById('edit-idx').value);
+  S.queue[i].caption = document.getElementById('edit-caption').value;
+  S.queue[i].date = document.getElementById('edit-date').value;
+  S.queue[i].time = document.getElementById('edit-time').value;
+  save();
+  closeModal('edit');
+  renderQueue();
+  notify('Post atualizado!');
+}
+
+function removePost(i) {
+  if(!confirm('Remover este post da fila?')) return;
+  S.queue.splice(i, 1);
+  save();
+  renderQueue();
+  updateStats();
+}
+
+async function publishNow(i) {
+  const q = S.queue[i];
+  const acc = S.accounts[q.accIdx];
+  if(!acc) { notify('Conta não encontrada', 'error'); return; }
+
+  S.queue[i].status = 'publishing';
+  save();
+  renderQueue();
+
+  try {
+    // Step 1: create media container
+    const r1 = await fetch(`https://graph.facebook.com/v25.0/${acc.igId}/media`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        media_type: 'REELS',
+        video_url: q.url,
+        caption: q.caption,
+        access_token: acc.token
+      })
+    });
+    const d1 = await r1.json();
+    if(!d1.id) throw new Error(d1.error?.message || 'Falha ao criar container de mídia');
+
+    // Wait for processing
+    await waitForProcessing(acc.igId, d1.id, acc.token);
+
+    // Step 2: publish
+    const r2 = await fetch(`https://graph.facebook.com/v25.0/${acc.igId}/media_publish`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({creation_id: d1.id, access_token: acc.token})
+    });
+    const d2 = await r2.json();
+    if(!d2.id) throw new Error(d2.error?.message || 'Falha ao publicar');
+
+    S.queue[i].status = 'done';
+    S.queue[i].publishedId = d2.id;
+    S.published++;
+    notify('Reel publicado com sucesso!');
+  } catch(e) {
+    S.queue[i].status = 'error';
+    S.queue[i].error = e.message;
+    notify('Erro: ' + e.message, 'error');
+  }
+
+  save();
+  renderQueue();
+  updateStats();
+}
+
+async function waitForProcessing(igId, creationId, token, attempts=0) {
+  if(attempts > 20) throw new Error('Timeout no processamento do vídeo');
+  await new Promise(r => setTimeout(r, 8000));
+  const r = await fetch(`https://graph.facebook.com/v25.0/${creationId}?fields=status_code&access_token=${token}`);
+  const d = await r.json();
+  if(d.status_code === 'FINISHED') return;
+  if(d.status_code === 'ERROR') throw new Error('Erro no processamento do vídeo pelo Instagram');
+  return waitForProcessing(igId, creationId, token, attempts+1);
+}
+
+// Time slots
+function addSlot() {
+  const t = document.getElementById('new-slot').value;
+  if(!t) return;
+  if(!S.slots.includes(t)) { S.slots.push(t); S.slots.sort(); }
+  document.getElementById('new-slot').value = '';
+  save();
+  renderSlots();
+}
+
+function removeSlot(i) {
+  S.slots.splice(i, 1);
+  save();
+  renderSlots();
+}
+
+function renderSlots() {
+  const el = document.getElementById('slots-list');
+  el.innerHTML = S.slots.map((t,i) => `
+    <div class="slot">
+      <i class="ti ti-clock"></i>
+      <span>${t}</span>
+      <span class="rm" onclick="removeSlot(${i})"><i class="ti ti-x"></i></span>
+    </div>
+  `).join('');
+}
+
+function renderQuickTimes() {
+  const el = document.getElementById('quick-times');
+  el.innerHTML = S.slots.map(t => `
+    <button class="btn btn-ghost btn-sm" onclick="setTime('${t}')"><i class="ti ti-clock"></i> ${t}</button>
+  `).join('');
+}
+
+function setTime(t) {
+  document.getElementById('add-time').value = t;
+}
+
+function renderUpcoming() {
+  const el = document.getElementById('upcoming');
+  const up = S.queue.filter(q => q.status === 'pending').sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time)).slice(0, 10);
+  if(!up.length) {
+    el.innerHTML = '<div class="queue-empty" style="padding:1.5rem"><i class="ti ti-calendar-off"></i><p>Nenhum post agendado</p></div>';
+    return;
+  }
+  el.innerHTML = up.map(q => {
+    const acc = S.accounts[q.accIdx];
+    return `<div class="q-item">
+      <div class="q-info">
+        <div class="q-name">${acc ? acc.name : 'Conta removida'}</div>
+        <div class="q-meta"><span><i class="ti ti-calendar"></i> ${q.date}</span><span><i class="ti ti-clock"></i> ${q.time}</span></div>
+        <div class="q-caption">${q.caption.substring(0,80)}${q.caption.length>80?'...':''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Stats
+function updateStats() {
+  document.getElementById('s-queue').textContent = S.queue.filter(q => q.status === 'pending').length;
+  document.getElementById('s-done').textContent = S.queue.filter(q => q.status === 'done').length;
+  document.getElementById('s-acc').textContent = S.accounts.length;
+}
+
+// Init
+load();
+loadConfig();
+updateAccSelect();
+renderQueue();
+renderSlots();
+updateStats();
+document.getElementById('add-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('add-time').value = '12:00';
+</script>
+</body>
+</html>
